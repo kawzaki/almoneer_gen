@@ -361,7 +361,7 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-bold font-scholarly text-slate-900">التفريغ النصي للمحاضرة</h2>
-                        <p class="text-xs text-slate-500">المحاضرة المكتوبة منقحة في بعض المواضع تحت إشراف سماحة السيدولذا
+                        <p class="text-xs text-slate-500">المحاضرة المكتوبة منقحة في بعض المواضع تحت إشراف سماحة السيد. ولذا،
                             ستجد بعض
                             التفاوت عن المحاضرة المسموعة</p>
                     </div>
@@ -581,6 +581,10 @@
                                 margin-right: auto !important;
                                 display: block !important;
                                 width: 100% !important;
+                            }
+
+                            #transcript-body .no-print {
+                                display: none !important;
                             }
 
                             #transcript-body .quran-verse {
@@ -854,6 +858,11 @@
                             <!-- Transcript Content Area (with Uthmanic Quranic Font) -->
                             <div id="transcript-body"
                                 class="prose prose-slate max-w-none text-slate-800 leading-loose font-scholarly bg-amber-50/20 p-6 sm:p-10 rounded-2xl border border-amber-100/60 transition-all">
+                                <div class="no-print print:hidden mb-6 pb-5 border-b border-amber-200/70" style="text-align: center;">
+                                    <h2 class="text-xl sm:text-2xl font-bold font-scholarly text-emerald-950 leading-relaxed m-0">
+                                        {{ $video->title }}
+                                    </h2>
+                                </div>
                                 @if(!empty($video->transcript))
                                     {!! \App\Services\TranscriptFormatter::format($video->transcript) !!}
                                 @else
