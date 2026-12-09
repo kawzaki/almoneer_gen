@@ -294,7 +294,8 @@
                     @endif
 
                     <!-- 3. Transcribed Document -->
-                    <a href="#transcript-section"
+                    <a href="{{ url()->current() }}#transcript-section"
+                        onclick="const t=document.getElementById('transcript-section');if(t){t.scrollIntoView({behavior:'smooth',block:'start'});return false;}"
                         class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200/80 hover:bg-emerald-100/80 transition flex items-center gap-3 group">
                         <div
                             class="w-10 h-10 rounded-xl bg-emerald-800 text-gold-300 flex items-center justify-center text-lg shadow-sm shrink-0 group-hover:scale-105 transition">
@@ -347,7 +348,7 @@
         </div>
 
         <!-- Full Transcribed Text (التفريغ النصي الكامل للمحاضرة) -->
-        <div id="transcript-section" class="transcript-card bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+        <div id="transcript-section" class="transcript-card scroll-mt-24 bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
             <!-- علامة مائية مطبوعة ثابتة في خلفية كل صفحة -->
             <div class="print-watermark-container" aria-hidden="true">
                 <img src="{{ asset('images/logo_watermark_print.png') }}?v=5" class="print-watermark-img" alt="">
