@@ -56,7 +56,7 @@
     <!-- Top Header -->
     <header class="py-6 px-4 text-center">
         <a href="{{ url('/') }}" class="inline-block transition hover:opacity-90">
-            <img src="{{ asset('images/logo.png') }}" alt="شبكة المنير" class="h-16 sm:h-20 mx-auto object-contain drop-shadow">
+            <img src="{{ asset('images/almoneer-logo-official.png') }}?v=6" alt="شبكة المنير" class="h-16 sm:h-20 mx-auto object-contain drop-shadow">
         </a>
     </header>
 
@@ -103,14 +103,6 @@
                     <a href="https://soundcloud.com/almoneerorg" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-gold-400 transition" title="SoundCloud"><i class="fa-brands fa-soundcloud"></i></a>
                     <a href="https://x.com/almoneerorg" target="_blank" rel="noopener noreferrer" class="text-slate-400 hover:text-gold-400 transition" title="X"><i class="fa-brands fa-x-twitter"></i></a>
                 </div>
-            </div>
-
-            <!-- Admin Login Link -->
-            <div class="pt-2">
-                <a href="{{ route('login') }}" class="text-[11px] text-slate-500 hover:text-gold-400 transition inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-lock text-[10px]"></i>
-                    <span>دخول المشرفين</span>
-                </a>
             </div>
         </div>
     </main>
