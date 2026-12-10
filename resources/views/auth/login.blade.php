@@ -78,9 +78,9 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">البريد الإلكتروني أو اسم المستخدم:</label>
                 <div class="relative">
-                    <input type="text" name="login" value="{{ old('login', 'admin@almoneer.org') }}" required 
+                    <input type="text" name="login" value="{{ old('login') }}" required autocomplete="username"
                            class="w-full text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 p-3 pr-10 focus:bg-white focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 transition outline-none" 
-                           dir="ltr" placeholder="admin@almoneer.org">
+                           dir="ltr" placeholder="name@example.com">
                     <i class="fa-solid fa-user absolute right-3.5 top-3.5 text-slate-400 text-xs"></i>
                 </div>
             </div>
@@ -88,7 +88,7 @@
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">كلمة المرور:</label>
                 <div class="relative">
-                    <input type="password" id="passwordInput" name="password" value="admin123" required 
+                    <input type="password" id="passwordInput" name="password" required autocomplete="current-password"
                            class="w-full text-xs sm:text-sm rounded-xl bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 p-3 pr-10 pl-10 focus:bg-white focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20 transition outline-none" 
                            dir="ltr" placeholder="••••••••">
                     <i class="fa-solid fa-lock absolute right-3.5 top-3.5 text-slate-400 text-xs"></i>
@@ -111,12 +111,11 @@
             </button>
         </form>
 
-        <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+        <div class="pt-4 border-t border-slate-100 flex items-center justify-center text-xs text-slate-500">
             <a href="{{ route('home') }}" class="text-emerald-800 hover:text-emerald-950 font-bold flex items-center gap-1.5 transition">
                 <i class="fa-solid fa-arrow-right text-[10px]"></i>
                 <span>العودة للموقع الرئيسي</span>
             </a>
-            <span class="bg-slate-100 border border-slate-200 text-slate-600 px-2.5 py-1 rounded-lg text-[11px] font-mono">حساب: admin / admin123</span>
         </div>
     </div>
 
