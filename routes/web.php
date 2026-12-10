@@ -93,6 +93,9 @@ Route::get('/theme/switch/{name}', function ($name) {
 // =========================================================================
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
 Route::post('/login', [LoginController::class, 'login'])->name('login.submit');
+Route::get('/login/two-factor', [LoginController::class, 'showTwoFactorChallenge'])->name('login.two-factor');
+Route::post('/login/two-factor', [LoginController::class, 'verifyTwoFactorChallenge'])->name('login.two-factor.verify');
+Route::post('/login/two-factor/cancel', [LoginController::class, 'cancelTwoFactorChallenge'])->name('login.two-factor.cancel');
 Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
 Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function () {
@@ -130,7 +133,14 @@ Route::prefix('admin')->middleware(['admin'])->name('admin.')->group(function ()
     Route::resource('inquiries', \App\Http\Controllers\Admin\InquiryController::class);
     Route::resource('wisdom', \App\Http\Controllers\Admin\WeeklyWisdomController::class);
     
-    // 5. أدوات التحرير والإعدادات والرقابة
+    // 5. أدوات التحرير والإعدادات والرقابة والأمان
+    Route::get('/security', [\App\Http\Controllers\Admin\SecurityController::class, 'index'])->name('security.index');
+    Route::post('/security/two-factor/start', [\App\Http\Controllers\Admin\SecurityController::class, 'startTwoFactor'])->name('security.2fa.start');
+    Route::post('/security/two-factor/confirm', [\App\Http\Controllers\Admin\SecurityController::class, 'confirmTwoFactor'])->name('security.2fa.confirm');
+    Route::post('/security/two-factor/recovery-codes', [\App\Http\Controllers\Admin\SecurityController::class, 'regenerateRecoveryCodes'])->name('security.2fa.recovery');
+    Route::delete('/security/two-factor', [\App\Http\Controllers\Admin\SecurityController::class, 'disableTwoFactor'])->name('security.2fa.disable');
+
+    Route::post('/users/{user}/reset-2fa', [\App\Http\Controllers\Admin\UserController::class, 'resetTwoFactor'])->name('users.reset-2fa');
     Route::resource('users', \App\Http\Controllers\Admin\UserController::class);
     Route::get('/vacum', [\App\Http\Controllers\Admin\ToolController::class, 'vacum'])->name('tools.vacum');
     Route::post('/vacum/process', [\App\Http\Controllers\Admin\ToolController::class, 'processVacum'])->name('tools.vacum.process');

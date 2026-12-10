@@ -122,4 +122,21 @@ class UserController extends Controller
 
         return redirect()->route('admin.users.index')->with('success', 'تم حذف المستخدم بنجاح.');
     }
+
+    public function resetTwoFactor(User $user)
+    {
+        $currentUser = Auth::user();
+        if (!$currentUser || $currentUser->role !== 'super_admin') {
+            return back()->withErrors(['error' => 'هذه الصلاحية محصورة بالمدير العام (Super Admin) فقط.']);
+        }
+
+        if ($currentUser->id === $user->id) {
+            return redirect()->route('admin.security.index');
+        }
+
+        $user->disableTwoFactor();
+
+        return redirect()->route('admin.users.index')
+            ->with('success', "تم إلغاء وإعادة ضبط المصادقة الثنائية للمستخدم ({$user->name}) بنجاح.");
+    }
 }

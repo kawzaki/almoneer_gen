@@ -208,6 +208,19 @@
             <div class="pt-3 pb-1 text-[11px] font-bold text-gold-400/80 px-3 uppercase tracking-wider">النظام والرقابة
             </div>
 
+            <a href="{{ route('admin.security.index') }}"
+                class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl {{ request()->routeIs('admin.security.*') ? 'bg-gold-500 text-emerald-950 font-bold shadow-sm' : 'text-slate-300 hover:bg-emerald-900' }}">
+                <span class="flex items-center gap-3">
+                    <i class="fa-solid fa-key w-5 text-center"></i>
+                    <span>الأمان والمصادقة (2FA)</span>
+                </span>
+                @if(auth()->user()?->hasTwoFactorEnabled())
+                    <span class="w-2 h-2 rounded-full bg-emerald-400" title="مفعّلة"></span>
+                @else
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" title="غير مفعّلة"></span>
+                @endif
+            </a>
+
             <a href="{{ route('admin.users.index') }}"
                 class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ request()->routeIs('admin.users.*') ? 'bg-gold-500 text-emerald-950 font-bold shadow-sm' : 'text-slate-300 hover:bg-emerald-900' }}">
                 <i class="fa-solid fa-users-gear w-5 text-center"></i>
@@ -312,6 +325,18 @@
                     <span>{{ session('success') }}</span>
                 </div>
                 <button onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-900 p-1"><i
+                        class="fa-solid fa-xmark"></i></button>
+            </div>
+        @endif
+
+        @if(session('warning'))
+            <div
+                class="p-3.5 sm:p-4 mx-3.5 sm:mx-6 mt-3 sm:mt-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm flex items-center justify-between shadow-xs">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base shrink-0"></i>
+                    <span>{{ session('warning') }}</span>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-amber-700 hover:text-amber-900 p-1"><i
                         class="fa-solid fa-xmark"></i></button>
             </div>
         @endif

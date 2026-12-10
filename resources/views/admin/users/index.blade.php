@@ -56,6 +56,7 @@
                         <th class="p-3.5 sm:p-4 font-bold">اسم المستخدم</th>
                         <th class="p-3.5 sm:p-4 font-bold">البريد الإلكتروني</th>
                         <th class="p-3.5 sm:p-4 font-bold">الدور / الصلاحية</th>
+                        <th class="p-3.5 sm:p-4 font-bold">المصادقة الثنائية</th>
                         <th class="p-3.5 sm:p-4 font-bold">تاريخ الإنشاء</th>
                         <th class="p-3.5 sm:p-4 font-bold text-center">الإجراءات</th>
                     </tr>
@@ -90,12 +91,32 @@
                                 </span>
                             @endif
                         </td>
+                        <td class="p-3.5 sm:p-4 whitespace-nowrap">
+                            @if($user->hasTwoFactorEnabled())
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                                    مفعّلة
+                                </span>
+                            @else
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-slate-500 border border-slate-200">
+                                    غير مفعّلة
+                                </span>
+                            @endif
+                        </td>
                         <td class="p-3.5 sm:p-4 text-slate-500 whitespace-nowrap">{{ $user->created_at ? $user->created_at->format('Y/m/d') : '-' }}</td>
                         <td class="p-3.5 sm:p-4 text-center whitespace-nowrap">
                             <div class="inline-flex items-center gap-2">
                                 <a href="{{ route('admin.users.edit', $user->id) }}" class="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="تعديل">
                                     <i class="fa-solid fa-pen"></i>
                                 </a>
+                                @if(auth()->user()->role === 'super_admin' && auth()->id() !== $user->id && $user->hasTwoFactorEnabled())
+                                    <form action="{{ route('admin.users.reset-2fa', $user->id) }}" method="POST" onsubmit="return confirm('هل تريد إلغاء وإعادة ضبط المصادقة الثنائية للمستخدم {{ $user->name }}؟')">
+                                        @csrf
+                                        <button type="submit" class="p-1.5 text-amber-600 hover:bg-amber-50 rounded-lg transition" title="إعادة ضبط المصادقة الثنائية (2FA)">
+                                            <i class="fa-solid fa-key"></i>
+                                        </button>
+                                    </form>
+                                @endif
                                 @if(auth()->id() !== $user->id && $user->id !== 1)
                                     <form action="{{ route('admin.users.destroy', $user->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من حذف المستخدم {{ $user->name }}؟ لا يمكن التراجع عن هذا الإجراء.')">
                                         @csrf @method('DELETE')
@@ -109,7 +130,7 @@
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="7" class="p-8 text-center text-slate-400">
+                        <td colspan="8" class="p-8 text-center text-slate-400">
                             لا يوجد مستخدمون يطابقون معايير البحث.
                         </td>
                     </tr>
