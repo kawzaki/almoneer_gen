@@ -32,6 +32,9 @@
 25. [تحسينات صفحة التواصل والتحكم بالنموذج الإلكتروني (Contact Page & Direct Form Control)](#-تحسينات-صفحة-التواصل-والتحكم-بالنموذج-الإلكتروني-contact-page--direct-form-control)
 26. [تحسينات وضع الطباعة واستثناء شريط البث (Print Optimization & Broadcast Bar Exclusion)](#-تحسينات-وضع-الطباعة-واستثناء-شريط-البث-print-optimization--broadcast-bar-exclusion)
 27. [معمارية أزرار التبديل ومزامنة إعدادات الصيانة (RTL Toggles & Settings Synchronization)](#-معمارية-أزرار-التبديل-ومزامنة-إعدادات-الصيانة-rtl-toggles--settings-synchronization)
+28. [المصادقة الثنائية وتحصين تسجيل الدخول وصفحة الصيانة (TOTP 2FA & Login Hardening)](#-المصادقة-الثنائية-وتحصين-تسجيل-الدخول-وصفحة-الصيانة-totp-2fa--login-hardening)
+29. [توثيق نطاق فيسبوك وصفحة البوابة الجذرية (Facebook Domain Verification & Root Landing)](#-توثيق-نطاق-فيسبوك-وصفحة-البوابة-الجذرية-facebook-domain-verification--root-landing)
+30. [تحسينات عرض وتنقل التفريغ النصي للمحاضرات (Lecture Transcript UX & Anchor Scrolling)](#-تحسينات-عرض-وتنقل-التفريغ-النصي-للمحاضرات-lecture-transcript-ux--anchor-scrolling)
 
 ---
 
@@ -539,6 +542,51 @@ python scratch/deploy_to_server.py
     - `site.contact_form_enabled` $\leftrightarrow$ `site_contact_form_enabled`
     - `site.footer_show_hadith` $\leftrightarrow$ `site_footer_show_hadith`
   * تفريغ كاش الإعدادات `site.settings` ومسار كاش الصفحات فوراً، مما يضمن استجابة الخادم اللحظية لحالة الصيانة وإتاحة الموقع للزوار دون أي تأخير أو بقاء كاش قديم.
+
+---
+
+## 🔐 المصادقة الثنائية وتحصين تسجيل الدخول وصفحة الصيانة (TOTP 2FA & Login Hardening)
+
+* **نظام المصادقة الثنائية المجاني عبر تطبيقات الهاتف (`RFC 6238 TOTP`):**
+  * محرك تحقق مستقل بالكامل بلغة PHP الصافية بدون أي حزم خارجية: `App\Services\TotpService`.
+  * متوافق مع جميع تطبيقات المصادقة المجانية (Google Authenticator، Microsoft Authenticator، Apple Passwords، Authy، 2FAS) ويعمل دون اتصال بالإنترنت وبلا أي تكاليف تشغيلية.
+  * **تشفير البيانات وحماية الجلسة:**
+    - تشفير المفتاح السري (`two_factor_secret`) ورموز الاسترداد (`two_factor_recovery_codes`) في قاعدة البيانات (`encrypted` casts) مع إخفائها في `$hidden`.
+    - التحقق من كلمة المرور قبل إنشاء الجلسة؛ وعند تفعيل 2FA يتم توجيه المشرف إلى شاشة التحدي `/login/two-factor` (المستثناة تلقائياً من وضع الصيانة) مع مهلة 5 دقائق ومحدد محاولات مستقل (`5 attempts/min`) ومنع إعادة استخدام نفس الرمز (`two_factor_last_used_slice`) ودعم الأرقام العربية والإنجليزية.
+  * **رموز الاسترداد والأجهزة الموثوقة:**
+    - توليد 8 رموز استرداد احتياطية (`XXXX-XXXX`) تُحفظ مشفرة وتُستخدم كل منها لمرة واحدة فقط، مع خيار النسخ والطباعة لمرة واحدة عند التفعيل.
+    - خيار **«تذكر هذا الجهاز لمدة 30 يوماً»** عبر كوكي `HTTP-Only` موقّع بـ `HMAC-SHA256` ومرتبط ببصمة المفتاح السري (يلغى تلقائياً عند تعطيل أو إعادة ضبط 2FA).
+  * **إدارة الأمان واسترداد الحسابات:**
+    - صفحة إعداد ذاتية لكل مشرف في لوحة التحكم (`/admin/security`) برمز QR يُولّد محلياً داخل المتصفح (`qrcodejs`) دون إرسال المفتاح لأي خدمة خارجية، وتأكيد برمز حي قبل التفعيل، وطلب كلمة المرور الحالية لإعادة التوليد أو التعطيل.
+    - إظهار حالة 2FA في جدول المستخدمين (`/admin/users`) مع زر إعادة ضبط متاح للمدير العام (`super_admin`) لمساعدة المشرفين عند فقدان الهاتف.
+    - أمر طوارئ عبر سطر الأوامر (`SSH`): `php artisan admin:reset-2fa <email-or-username>`.
+  * **الاختبارات الآلية:** تغطية شاملة عبر `tests/Feature/TwoFactorAuthTest.php` (4 اختبارات / 52 تحققاً تشمل متجه اختبار RFC 6238 الرسمي).
+* **تحصين صفحة الدخول وصفحة الصيانة للإنتاج:**
+  * إزالة القيم الافتراضية المعبأة مسبقاً وشارة التلميح من `resources/views/auth/login.blade.php`.
+  * إزالة رابط «دخول المشرفين» وتصحيح مسار الشعار العلوي (`images/almoneer-logo-official.png?v=6`) في صفحة الصيانة `resources/views/errors/503.blade.php` (يبقى الدخول متاحاً مباشرة عبر `/home/login`).
+
+---
+
+## 🌐 توثيق نطاق فيسبوك وصفحة البوابة الجذرية (Facebook Domain Verification & Root Landing)
+
+* **وسم توثيق النطاق (Meta Domain Verification):**
+  * تم إدراج الوسم الرسمي `<meta name="facebook-domain-verification" content="wx276ele8vsxncohfnkcfzr9eo8ca0" />` مباشرة داخل `<head>` في:
+    1. القالب الرئيسي لتطبيق Laravel (`resources/views/layouts/app.blade.php`).
+    2. صفحة البوابة الترحيبية الجذرية على الخادم (`/usr/www/users/almonc/index.php` و `index.html`) لإرجاع استجابة `HTTP 200 OK` عبر جميع صيغ النطاق (`http/https` مع وبدون `www`).
+* **البوابة الجذرية (`almoneer.org/`):**
+  * صفحة ترحيبية مختصرة ومصممة بهوية شبكة المنير تضم بطاقتي الدخول المباشر إلى **الموقع العام والفكري (`/home/`)** و**بوابة الدروس الحوزوية (`droos.almoneer.org`)**، مع إزالة شريط الروابط المختصرة السفلي (`quick-links`) للحفاظ على بساطة الواجهة.
+
+---
+
+## 📖 تحسينات عرض وتنقل التفريغ النصي للمحاضرات (Lecture Transcript UX & Anchor Scrolling)
+
+* **إصلاح التمرير السلس لرابط «التفريغ النصي» مع `<base href>`:**
+  * نظراً لاستخدام `<base href="{{ rtrim(url('/'), '/') }}/">` في القالب الرئيسي، كان الرابط المجرد `#transcript-section` في `resources/views/pages/lectures/show.blade.php` يُعيد توجيه الزائر إلى الصفحة الرئيسية.
+  * تم تحديثه ليستخدم المسار الكامل الحالي (`{{ url()->current() }}#transcript-section`) مع تمرير سلس عبر `scrollIntoView({ behavior: 'smooth', block: 'start' })` وإضافة `scroll-mt-24` لمنع تداخل الهيدر المثبت مع بداية الصندوق.
+* **إبراز عنوان المحاضرة داخل صندوق التفريغ وتصحيح النص الإرشادي:**
+  * تصحيح الكلمة الملتصقة في تنويه التفريغ النصي (`السيدولذا` ⟵ `السيد. ولذا،`).
+  * عرض عنوان المحاضرة (`{{ $video->title }}`) متوسطاً أعلى صندوق التفريغ النصي (`#transcript-body`) قبل النص المكتوب مع وسم `no-print print:hidden` وقاعدة طباعة صريحة (`#transcript-body .no-print { display: none !important; }`) لتفادي تكرار العنوان مع ترويسة الطباعة.
+
 
 
 
